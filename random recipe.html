@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -47,6 +48,11 @@ button:hover {
     border-color: #ff8534;
 }
 
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
 #result {
     max-width: 550px;
     margin: 45px auto;
@@ -56,6 +62,19 @@ button:hover {
     line-height: 2;
     font-size: 17px;
     display: none;
+}
+
+.slot {
+    padding: 10px;
+    margin: 10px 0;
+    background: #f7f7f7;
+    border-radius: 8px;
+    font-weight: bold;
+}
+
+.spinning {
+    color: #ff8534;
+    background: #fff0e5;
 }
 
 @media(max-width: 500px) {
@@ -75,8 +94,8 @@ button:hover {
 <h1>랜덤 편의점 조합 찾기</h1>
 
 <div class="buttons">
-    <button onclick="generateRandom()">완전 랜덤</button>
-    <button onclick="generateCategory()">분류 랜덤</button>
+    <button id="randomBtn" onclick="generateRandom()">완전 랜덤</button>
+    <button id="categoryBtn" onclick="generateCategory()">분류 랜덤</button>
 </div>
 
 <div id="result"></div>
@@ -137,77 +156,137 @@ const foods = {
 
 };
 
-
-// 모든 재료 합치기
+// 모든 음식 합치기
 const allFoods = Object.values(foods).flat();
-
 
 // 무작위 선택
 function randomChoice(array) {
     return array[Math.floor(Math.random() * array.length)];
 }
 
+// 중복 없이 여러 개 선택
+function pickFoods(array, count) {
+    let pool = [...array];
+    let selected = [];
 
-// 결과 출력
-function showResult(title, items) {
+    for (let i = 0; i < count; i++) {
+        let index = Math.floor(Math.random() * pool.length);
+        selected.push(pool.splice(index, 1)[0]);
+    }
+
+    return selected;
+}
+
+// 결과 화면 만들기
+function createSlots(count, title) {
 
     const result = document.getElementById("result");
 
     result.style.display = "block";
 
-    result.innerHTML = `
-        <h2>${title}</h2>
-        ${items.map(item => `<div>${item}</div>`).join("")}
-    `;
+    result.innerHTML = `<h2>${title}</h2>`;
 
+    for (let i = 0; i < count; i++) {
+        result.innerHTML += `
+            <div class="slot" id="slot${i}">
+                룰렛 준비 중...
+            </div>
+        `;
+    }
 }
 
+// 룰렛 효과
+function spinSlots(selected) {
+
+    const buttons = document.querySelectorAll("button");
+
+    buttons.forEach(button => button.disabled = true);
+
+    let current = 0;
+
+    function spinNext() {
+
+        if (current >= selected.length) {
+            buttons.forEach(button => button.disabled = false);
+            return;
+        }
+
+        const slot = document.getElementById(`slot${current}`);
+
+        slot.classList.add("spinning");
+
+        let speed = 50;
+        let duration = 1200 + Math.random() * 1000;
+        let start = Date.now();
+
+        function animate() {
+
+            slot.innerText = randomChoice(allFoods);
+
+            if (Date.now() - start < duration) {
+                setTimeout(animate, speed);
+            } else {
+
+                slot.innerText = selected[current];
+
+                slot.classList.remove("spinning");
+
+                current++;
+
+                setTimeout(spinNext, 400);
+            }
+        }
+
+        animate();
+    }
+
+    spinNext();
+}
 
 // 완전 랜덤
 function generateRandom() {
 
-    let pool = [...allFoods];
-    let selected = [];
+    let count = Math.floor(Math.random() * 3) + 3;
 
-    for(let i = 0; i < 3; i++) {
+    let selected = pickFoods(allFoods, count);
 
-        let index = Math.floor(Math.random() * pool.length);
+    createSlots(count, "완전 랜덤 결과");
 
-        selected.push(pool[index]);
-
-        pool.splice(index, 1);
-
-    }
-
-    showResult("완전 랜덤 결과", selected);
-
+    spinSlots(selected);
 }
-
 
 // 분류 랜덤
 function generateCategory() {
+
+    let count = Math.floor(Math.random() * 3) + 3;
 
     const mainCategories = [
         "컵라면", "도시락", "삼각김밥",
         "김밥", "샌드위치"
     ];
 
-    let mainCategory = randomChoice(mainCategories);
+    let selected = [];
 
-    let otherCategories = mainCategories.filter(
-        category => category !== mainCategory
-    );
+    let categories = [...mainCategories];
 
-    let subCategory = randomChoice(otherCategories);
+    // 주메뉴 종류 중복 방지
+    for (let i = 0; i < count - 1; i++) {
 
-    let selected = [
-        randomChoice(foods[mainCategory]),
-        randomChoice(foods[subCategory]),
-        randomChoice(foods["음료"])
-    ];
+        if (categories.length === 0) break;
 
-    showResult("분류 랜덤 결과", selected);
+        let category = randomChoice(categories);
 
+        categories = categories.filter(item => item !== category);
+
+        selected.push(randomChoice(foods[category]));
+    }
+
+    // 마지막은 음료
+    selected.push(randomChoice(foods["음료"]));
+
+    createSlots(selected.length, "분류 랜덤 결과");
+
+    spinSlots(selected);
 }
 
 </script>
