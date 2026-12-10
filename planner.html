@@ -5,9 +5,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>My Planner</title>
+<link rel="icon" type="image/x-icon" href="./calendar_icon.ico">
 
-<link rel="icon" type="image/x-icon" href="calendar_icon.ico">
-  
 <style>
 :root {
   --bg: #f7f8fa;
@@ -30,7 +29,7 @@ body {
   font-family: "Pretendard", "Noto Sans KR", sans-serif;
 }
 
-button, input {
+button, input, select {
   font: inherit;
 }
 
@@ -44,13 +43,13 @@ button {
   padding: 40px 28px;
 }
 
-/* 상단 */
+/* 헤더 */
 
 .header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 28px;
+  margin-bottom: 25px;
 }
 
 .logo {
@@ -70,7 +69,6 @@ button {
   background: transparent;
   padding: 9px 12px;
   border-radius: 8px;
-  transition: .2s;
 }
 
 .today-label:hover {
@@ -78,7 +76,7 @@ button {
   color: var(--accent);
 }
 
-/* 날짜 이동 영역 */
+/* 날짜 이동 */
 
 .date-navigation {
   display: flex;
@@ -110,12 +108,7 @@ button {
   background: white;
   color: var(--text);
   font-size: 13px;
-  outline: none;
   cursor: pointer;
-}
-
-.date-picker:focus {
-  border-color: var(--accent);
 }
 
 .move-date-btn {
@@ -128,14 +121,10 @@ button {
   font-weight: 700;
 }
 
-.move-date-btn:hover {
-  opacity: .85;
-}
-
 /* 달력 */
 
 .calendar {
-  background: var(--surface);
+  background: white;
   border: 1px solid var(--border);
   border-radius: 17px;
   padding: 25px;
@@ -245,10 +234,6 @@ button {
   color: #668be0;
 }
 
-.day.today .day-number {
-  color: white;
-}
-
 .event-preview {
   font-size: 10px;
   padding: 4px 5px;
@@ -266,7 +251,118 @@ button {
   padding-left: 4px;
 }
 
-/* 일정 창 */
+/* 7일 일정 */
+
+.weekly-section {
+  margin-top: 22px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 23px;
+}
+
+.weekly-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.weekly-title {
+  font-size: 19px;
+  font-weight: 750;
+}
+
+.weekly-subtitle {
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 5px;
+}
+
+.weekly-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.weekly-day {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  gap: 15px;
+  padding: 13px 10px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  border-radius: 8px;
+  transition: background .15s;
+}
+
+.weekly-day:hover {
+  background: #f8f9fc;
+}
+
+.weekly-date {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.weekly-date strong {
+  font-size: 13px;
+}
+
+.weekly-date span {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.weekly-events {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.weekly-event {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.weekly-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.weekly-event-time {
+  color: var(--muted);
+  font-size: 11px;
+  min-width: 100px;
+}
+
+.weekly-event-name {
+  font-size: 12px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.weekly-empty {
+  font-size: 12px;
+  color: #b1b5be;
+}
+
+.weekly-day.today-row .weekly-date strong {
+  color: var(--accent);
+}
+
+.weekly-day:last-child {
+  border-bottom: none;
+}
+
+/* 모달 */
 
 .modal-overlay {
   display: none;
@@ -387,52 +483,97 @@ button {
   padding: 25px 0;
 }
 
+/* 일정 입력 */
+
 .form-area {
   border-top: 1px solid var(--border);
   padding-top: 20px;
 }
 
 .form-group {
-  margin-bottom: 15px;
+  margin-bottom: 17px;
 }
 
 .form-group label {
   display: block;
   font-size: 12px;
   font-weight: 650;
-  margin-bottom: 8px;
+  margin-bottom: 9px;
 }
 
 .form-group input[type="text"],
-.time-inputs input {
+.time-selects select {
   width: 100%;
-  min-width: 0;
   padding: 12px;
   border: 1px solid var(--border);
   border-radius: 8px;
   outline: none;
   font-size: 13px;
   background: white;
+  color: var(--text);
 }
 
 .form-group input:focus,
-.time-inputs input:focus {
+.time-selects select:focus {
   border-color: var(--accent);
 }
 
-.time-inputs {
+/* 하루 종일 체크 */
+
+.all-day-control {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
+  padding: 12px;
+  background: #f7f8fc;
+  border-radius: 9px;
+  cursor: pointer;
+  margin-bottom: 15px;
 }
 
-.time-inputs input {
+.all-day-control input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.all-day-control span {
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.time-selects {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.time-selects select {
   flex: 1;
+  min-width: 0;
+  cursor: pointer;
 }
 
-.time-inputs span {
+.time-selects .time-separator {
   color: var(--muted);
   font-weight: bold;
+}
+
+.time-label {
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.time-group {
+  flex: 1;
+  min-width: 0;
+}
+
+.time-disabled {
+  opacity: .4;
+  pointer-events: none;
 }
 
 .time-error {
@@ -503,7 +644,6 @@ button {
 
   .header {
     padding: 0 5px;
-    margin-bottom: 20px;
   }
 
   .logo {
@@ -568,12 +708,35 @@ button {
     margin-bottom: 3px;
   }
 
-  .more-events {
+  .weekdays {
+    font-size: 10px;
+  }
+
+  .weekly-section {
+    padding: 15px 10px;
+  }
+
+  .weekly-title {
+    font-size: 17px;
+  }
+
+  .weekly-day {
+    grid-template-columns: 65px 1fr;
+    gap: 7px;
+    padding: 12px 5px;
+  }
+
+  .weekly-event {
+    gap: 6px;
+  }
+
+  .weekly-event-time {
+    min-width: 82px;
     font-size: 9px;
   }
 
-  .weekdays {
-    font-size: 10px;
+  .weekly-event-name {
+    font-size: 11px;
   }
 
   .modal {
@@ -627,9 +790,9 @@ button {
     font-size: 7px;
   }
 
-  .event-time {
-    min-width: 85px;
-    font-size: 9px;
+  .weekly-event-time {
+    min-width: 72px;
+    font-size: 8px;
   }
 }
 </style>
@@ -639,19 +802,15 @@ button {
 
 <div class="container">
 
-  <!-- 상단 헤더 -->
-
   <header class="header">
-
     <div class="logo">MY <span>PLANNER.</span></div>
 
     <button class="today-label" onclick="goToday()">
       <span id="todayLabel"></span> ↗
     </button>
-
   </header>
 
-  <!-- 날짜 이동 기능 -->
+  <!-- 날짜 이동 -->
 
   <section class="date-navigation">
 
@@ -661,12 +820,7 @@ button {
 
     <div class="date-navigation-right">
 
-      <input
-        type="date"
-        class="date-picker"
-        id="datePicker"
-        aria-label="이동할 날짜 선택"
-      >
+      <input type="date" class="date-picker" id="datePicker">
 
       <button class="move-date-btn" onclick="moveToSelectedDate()">
         이동하기
@@ -676,7 +830,7 @@ button {
 
   </section>
 
-  <!-- 달력 -->
+  <!-- 월간 달력 -->
 
   <main class="calendar">
 
@@ -685,19 +839,9 @@ button {
       <div class="month-title" id="monthTitle"></div>
 
       <div class="nav-buttons">
-
-        <button onclick="changeMonth(-1)" aria-label="이전 달">
-          ‹
-        </button>
-
-        <button onclick="goToday()" aria-label="오늘">
-          ●
-        </button>
-
-        <button onclick="changeMonth(1)" aria-label="다음 달">
-          ›
-        </button>
-
+        <button onclick="changeMonth(-1)">‹</button>
+        <button onclick="goToday()">●</button>
+        <button onclick="changeMonth(1)">›</button>
       </div>
 
     </div>
@@ -716,6 +860,25 @@ button {
 
   </main>
 
+  <!-- 7일 일정 미리보기 -->
+
+  <section class="weekly-section">
+
+    <div class="weekly-header">
+
+      <div>
+        <div class="weekly-title">UPCOMING SCHEDULE</div>
+        <div class="weekly-subtitle" id="weeklySubtitle">
+          오늘부터 7일간의 일정
+        </div>
+      </div>
+
+    </div>
+
+    <div class="weekly-list" id="weeklyList"></div>
+
+  </section>
+
   <div class="footer">
     Your schedule is saved automatically on this device.
   </div>
@@ -723,7 +886,7 @@ button {
 </div>
 
 
-<!-- 날짜별 일정 창 -->
+<!-- 일정 관리 모달 -->
 
 <div class="modal-overlay" id="modalOverlay"
      onclick="outsideClose(event)">
@@ -734,8 +897,7 @@ button {
 
       <div class="modal-title" id="selectedDate"></div>
 
-      <button class="close-btn" onclick="closeModal()"
-              aria-label="닫기">×</button>
+      <button class="close-btn" onclick="closeModal()">×</button>
 
     </div>
 
@@ -765,23 +927,57 @@ button {
 
         </div>
 
-        <div class="form-group">
+        <!-- 하루 종일 -->
+
+        <label class="all-day-control">
+
+          <input type="checkbox" id="allDay">
+
+          <span>하루 종일</span>
+
+        </label>
+
+        <!-- 시간 선택 -->
+
+        <div class="form-group" id="timeArea">
 
           <label>일정 시간</label>
 
-          <div class="time-inputs">
+          <div class="time-selects">
 
-            <input type="time" id="startTime" required>
+            <div class="time-group">
 
-            <span>~</span>
+              <div class="time-label">시작</div>
 
-            <input type="time" id="endTime" required>
+              <select id="startHour" aria-label="시작 시">
+              </select>
+
+              <select id="startMinute" aria-label="시작 분">
+              </select>
+
+            </div>
+
+            <span class="time-separator">~</span>
+
+            <div class="time-group">
+
+              <div class="time-label">종료</div>
+
+              <select id="endHour" aria-label="종료 시">
+              </select>
+
+              <select id="endMinute" aria-label="종료 분">
+              </select>
+
+            </div>
 
           </div>
 
           <div class="time-error" id="timeError"></div>
 
         </div>
+
+        <!-- 색상 선택 -->
 
         <div class="form-group">
 
@@ -868,8 +1064,12 @@ function dateKey(year, month, day) {
   return `${year}-${String(month + 1).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
 }
 
+function formatDate(date) {
+  return dateKey(date.getFullYear(), date.getMonth(), date.getDate());
+}
 
-// 저장 데이터 불러오기
+
+// 데이터 불러오기
 
 function loadEvents() {
 
@@ -884,7 +1084,10 @@ function loadEvents() {
       typeof event.name === "string" &&
       typeof event.startTime === "string" &&
       typeof event.endTime === "string"
-    ) : [];
+    ).map(event => ({
+      ...event,
+      allDay: event.allDay === true
+    })) : [];
 
   } catch {
     return [];
@@ -909,25 +1112,120 @@ function saveEvents() {
 }
 
 
-// 오늘 날짜 표시 및 날짜 선택기 초기화
+// 시간 선택 옵션 생성
 
-function initializeDateNavigation() {
+function initializeTimeOptions() {
 
-  const todayKey = dateKey(
-    today.getFullYear(),
-    today.getMonth(),
-    today.getDate()
+  const hours = Array.from(
+    {length: 24},
+    (_, i) => String(i).padStart(2, "0")
   );
 
-  document.getElementById("todayLabel").textContent =
-    `${today.getFullYear()}.${today.getMonth()+1}.${today.getDate()} TODAY`;
+  const minutes = ["00", "05", "10", "15", "20", "25",
+                   "30", "35", "40", "45", "50", "55"];
 
-  document.getElementById("datePicker").value = todayKey;
+  ["startHour", "endHour"].forEach(id => {
+
+    const select = document.getElementById(id);
+
+    hours.forEach(hour => {
+
+      const option = document.createElement("option");
+
+      option.value = hour;
+      option.textContent = hour + "시";
+
+      select.appendChild(option);
+
+    });
+
+  });
+
+  ["startMinute", "endMinute"].forEach(id => {
+
+    const select = document.getElementById(id);
+
+    minutes.forEach(minute => {
+
+      const option = document.createElement("option");
+
+      option.value = minute;
+      option.textContent = minute + "분";
+
+      select.appendChild(option);
+
+    });
+
+  });
+
+  // 기본 시간
+
+  document.getElementById("startHour").value = "09";
+  document.getElementById("startMinute").value = "00";
+
+  document.getElementById("endHour").value = "10";
+  document.getElementById("endMinute").value = "00";
 
 }
 
 
-// 선택한 날짜의 달력으로 이동
+// 시간 조합
+
+function getTime(prefix) {
+
+  const hour = document.getElementById(prefix + "Hour").value;
+  const minute = document.getElementById(prefix + "Minute").value;
+
+  return `${hour}:${minute}`;
+
+}
+
+function setTime(prefix, value) {
+
+  const [hour, minute] = value.split(":");
+
+  document.getElementById(prefix + "Hour").value = hour;
+  document.getElementById(prefix + "Minute").value = minute;
+
+}
+
+
+// 하루 종일 설정
+
+function toggleAllDay() {
+
+  const checked = document.getElementById("allDay").checked;
+
+  const area = document.getElementById("timeArea");
+
+  area.classList.toggle("time-disabled", checked);
+
+  document.getElementById("startHour").disabled = checked;
+  document.getElementById("startMinute").disabled = checked;
+
+  document.getElementById("endHour").disabled = checked;
+  document.getElementById("endMinute").disabled = checked;
+
+  document.getElementById("timeError").textContent = "";
+
+}
+
+document.getElementById("allDay").addEventListener(
+  "change",
+  toggleAllDay
+);
+
+
+// 날짜 이동
+
+function initializeDateNavigation() {
+
+  document.getElementById("todayLabel").textContent =
+    `${today.getFullYear()}.${today.getMonth()+1}.${today.getDate()} TODAY`;
+
+  document.getElementById("datePicker").value = formatDate(today);
+
+}
 
 function moveToSelectedDate() {
 
@@ -938,49 +1236,33 @@ function moveToSelectedDate() {
     return;
   }
 
-  // 날짜를 연도, 월, 일로 분리
-
-  const [year, month, day] = value.split("-").map(Number);
-
-  // 달력의 연도와 월 변경
+  const [year, month] = value.split("-").map(Number);
 
   currentYear = year;
   currentMonth = month - 1;
-
-  // 달력만 새로 표시하고 일정 창은 열지 않음
 
   renderCalendar();
 
 }
 
+document.getElementById("datePicker").addEventListener("keydown", e => {
 
-// 날짜 선택 후 Enter 키로도 이동
-
-document.getElementById("datePicker").addEventListener("keydown", function(e) {
-
-  if (e.key === "Enter") {
-    moveToSelectedDate();
-  }
+  if (e.key === "Enter") moveToSelectedDate();
 
 });
 
-
-// 오늘 날짜로 이동
 
 function goToday() {
 
   currentYear = today.getFullYear();
   currentMonth = today.getMonth();
 
-  document.getElementById("datePicker").value =
-    dateKey(today.getFullYear(), today.getMonth(), today.getDate());
+  document.getElementById("datePicker").value = formatDate(today);
 
   renderCalendar();
 
 }
 
-
-// 달 이동
 
 function changeMonth(amount) {
 
@@ -1001,13 +1283,30 @@ function changeMonth(amount) {
 }
 
 
-// 달력 생성
+// 일정 정렬
+
+function sortEvents(list) {
+
+  return list.sort((a, b) => {
+
+    if (a.allDay !== b.allDay) {
+      return a.allDay ? -1 : 1;
+    }
+
+    return a.startTime.localeCompare(b.startTime);
+
+  });
+
+}
+
+
+// 월간 달력
 
 function renderCalendar() {
 
-  const daysContainer = document.getElementById("calendarDays");
+  const container = document.getElementById("calendarDays");
 
-  daysContainer.innerHTML = "";
+  container.innerHTML = "";
 
   const firstDay = new Date(currentYear, currentMonth, 1).getDay();
 
@@ -1017,66 +1316,44 @@ function renderCalendar() {
     `${currentYear}년 ${currentMonth + 1}월`;
 
 
-  // 앞쪽 빈칸
-
   for (let i = 0; i < firstDay; i++) {
 
     const empty = document.createElement("div");
 
     empty.className = "day empty";
 
-    daysContainer.appendChild(empty);
+    container.appendChild(empty);
 
   }
 
-
-  // 날짜 생성
 
   for (let day = 1; day <= lastDate; day++) {
 
     const key = dateKey(currentYear, currentMonth, day);
 
-    const dayBox = document.createElement("div");
+    const box = document.createElement("div");
 
-    dayBox.className = "day";
+    box.className = "day";
 
     const weekday = new Date(currentYear, currentMonth, day).getDay();
 
-    if (weekday === 0) dayBox.classList.add("sunday");
+    if (weekday === 0) box.classList.add("sunday");
+    if (weekday === 6) box.classList.add("saturday");
 
-    if (weekday === 6) dayBox.classList.add("saturday");
-
-
-    // 오늘 표시
-
-    if (
-      currentYear === today.getFullYear() &&
-      currentMonth === today.getMonth() &&
-      day === today.getDate()
-    ) {
-
-      dayBox.classList.add("today");
-
+    if (key === formatDate(today)) {
+      box.classList.add("today");
     }
-
 
     const number = document.createElement("div");
 
     number.className = "day-number";
-
     number.textContent = day;
 
-    dayBox.appendChild(number);
+    box.appendChild(number);
 
-
-    // 해당 날짜 일정 가져오기
-
-    const dayEvents = events
-      .filter(event => event.date === key)
-      .sort((a,b) => a.startTime.localeCompare(b.startTime));
-
-
-    // 일정 미리보기
+    const dayEvents = sortEvents(
+      events.filter(event => event.date === key)
+    );
 
     dayEvents.slice(0, 3).forEach(event => {
 
@@ -1084,44 +1361,153 @@ function renderCalendar() {
 
       preview.className = "event-preview";
 
-      preview.textContent =
-        `${event.startTime}~${event.endTime} ${event.name}`;
+      // 하루 종일 일정은 이름만 표시
+      preview.textContent = event.allDay
+        ? event.name
+        : `${event.startTime}~${event.endTime} ${event.name}`;
 
-      preview.style.background =
-        colors[event.color] || "#F0F0F0";
-
+      preview.style.background = colors[event.color] || "#F0F0F0";
       preview.style.color = "#343746";
 
-      dayBox.appendChild(preview);
+      box.appendChild(preview);
 
     });
-
 
     if (dayEvents.length > 3) {
 
       const more = document.createElement("div");
 
       more.className = "more-events";
-
       more.textContent = `+${dayEvents.length - 3} more`;
 
-      dayBox.appendChild(more);
+      box.appendChild(more);
 
     }
 
+    box.addEventListener("click", () => openModal(key));
 
-    // 날짜 클릭 시 일정 창 열기
+    container.appendChild(box);
 
-    dayBox.addEventListener("click", () => openModal(key));
+  }
 
-    daysContainer.appendChild(dayBox);
+  renderWeeklySchedule();
+
+}
+
+
+// 7일 일정 미리보기
+
+function renderWeeklySchedule() {
+
+  const list = document.getElementById("weeklyList");
+
+  list.innerHTML = "";
+
+  document.getElementById("weeklySubtitle").textContent =
+    `${formatDate(today)}부터 7일간의 일정`;
+
+  for (let i = 0; i < 7; i++) {
+
+    const date = new Date(
+      today.getFullYear(),
+      today.getMonth(),
+      today.getDate() + i
+    );
+
+    const key = formatDate(date);
+
+    const weekdays = ["일요일", "월요일", "화요일",
+                      "수요일", "목요일", "금요일", "토요일"];
+
+    const dayEvents = sortEvents(
+      events.filter(event => event.date === key)
+    );
+
+    const row = document.createElement("div");
+
+    row.className = "weekly-day";
+
+    if (i === 0) row.classList.add("today-row");
+
+    row.addEventListener("click", () => openModal(key));
+
+
+    // 날짜
+
+    const dateBox = document.createElement("div");
+
+    dateBox.className = "weekly-date";
+
+    const dateTitle = document.createElement("strong");
+
+    dateTitle.textContent = i === 0 ? "오늘" : `${date.getMonth()+1}/${date.getDate()}`;
+
+    const dateSub = document.createElement("span");
+
+    dateSub.textContent = weekdays[date.getDay()];
+
+    dateBox.append(dateTitle, dateSub);
+
+
+    // 일정
+
+    const eventBox = document.createElement("div");
+
+    eventBox.className = "weekly-events";
+
+    if (dayEvents.length === 0) {
+
+      const empty = document.createElement("div");
+
+      empty.className = "weekly-empty";
+      empty.textContent = "등록된 일정 없음";
+
+      eventBox.appendChild(empty);
+
+    } else {
+
+      dayEvents.forEach(event => {
+
+        const item = document.createElement("div");
+
+        item.className = "weekly-event";
+
+        const dot = document.createElement("div");
+
+        dot.className = "weekly-dot";
+        dot.style.background = event.color;
+
+        const time = document.createElement("span");
+
+        time.className = "weekly-event-time";
+
+        time.textContent = event.allDay
+          ? "하루 종일"
+          : `${event.startTime} ~ ${event.endTime}`;
+
+        const name = document.createElement("span");
+
+        name.className = "weekly-event-name";
+        name.textContent = event.name;
+
+        item.append(dot, time, name);
+
+        eventBox.appendChild(item);
+
+      });
+
+    }
+
+    row.append(dateBox, eventBox);
+
+    list.appendChild(row);
 
   }
 
 }
 
 
-// 날짜별 일정 창
+// 일정 창 열기
 
 function openModal(key) {
 
@@ -1152,14 +1538,12 @@ function closeModal() {
 
 function outsideClose(event) {
 
-  if (event.target.id === "modalOverlay") {
-    closeModal();
-  }
+  if (event.target.id === "modalOverlay") closeModal();
 
 }
 
 
-// 일정 목록 표시
+// 일정 목록
 
 function renderEvents() {
 
@@ -1167,17 +1551,15 @@ function renderEvents() {
 
   list.innerHTML = "";
 
-  const dayEvents = events
-    .filter(event => event.date === selectedDate)
-    .sort((a,b) => a.startTime.localeCompare(b.startTime));
-
+  const dayEvents = sortEvents(
+    events.filter(event => event.date === selectedDate)
+  );
 
   if (dayEvents.length === 0) {
 
     const empty = document.createElement("div");
 
     empty.className = "empty-message";
-
     empty.textContent = "등록된 일정이 없습니다.";
 
     list.appendChild(empty);
@@ -1186,52 +1568,41 @@ function renderEvents() {
 
   }
 
-
   dayEvents.forEach(event => {
 
     const item = document.createElement("div");
 
     item.className = "event-item";
-
     item.style.borderLeftColor = event.color;
-
 
     const time = document.createElement("div");
 
     time.className = "event-time";
 
-    time.textContent = `${event.startTime} ~ ${event.endTime}`;
-
+    time.textContent = event.allDay
+      ? "하루 종일"
+      : `${event.startTime} ~ ${event.endTime}`;
 
     const name = document.createElement("div");
 
     name.className = "event-name";
-
     name.textContent = event.name;
-
 
     const actions = document.createElement("div");
 
     actions.className = "event-actions";
 
-
     const edit = document.createElement("button");
 
-    edit.textContent = "수정";
-
     edit.type = "button";
-
+    edit.textContent = "수정";
     edit.addEventListener("click", () => editEvent(event.id));
-
 
     const remove = document.createElement("button");
 
-    remove.textContent = "삭제";
-
     remove.type = "button";
-
+    remove.textContent = "삭제";
     remove.addEventListener("click", () => deleteEvent(event.id));
-
 
     actions.append(edit, remove);
 
@@ -1249,9 +1620,7 @@ function renderEvents() {
 document.querySelectorAll(".color-option").forEach(button => {
 
   button.addEventListener("click", () => {
-
     selectColor(button.dataset.color);
-
   });
 
 });
@@ -1281,17 +1650,16 @@ document.getElementById("eventForm").addEventListener("submit", function(e) {
 
   const name = document.getElementById("eventName").value.trim();
 
-  const startTime = document.getElementById("startTime").value;
+  const allDay = document.getElementById("allDay").checked;
 
-  const endTime = document.getElementById("endTime").value;
+  const startTime = allDay ? "" : getTime("start");
+  const endTime = allDay ? "" : getTime("end");
 
   const error = document.getElementById("timeError");
 
+  if (!name || !selectedDate) return;
 
-  if (!name || !startTime || !endTime || !selectedDate) return;
-
-
-  if (startTime >= endTime) {
+  if (!allDay && startTime >= endTime) {
 
     error.textContent = "종료 시간은 시작 시간보다 늦어야 합니다.";
 
@@ -1301,7 +1669,6 @@ document.getElementById("eventForm").addEventListener("submit", function(e) {
 
   error.textContent = "";
 
-
   if (editingId !== null) {
 
     const event = events.find(item => item.id === editingId);
@@ -1309,11 +1676,9 @@ document.getElementById("eventForm").addEventListener("submit", function(e) {
     if (event) {
 
       event.name = name;
-
+      event.allDay = allDay;
       event.startTime = startTime;
-
       event.endTime = endTime;
-
       event.color = selectedColor;
 
     }
@@ -1326,18 +1691,19 @@ document.getElementById("eventForm").addEventListener("submit", function(e) {
 
       date: selectedDate,
 
-      name: name,
+      name,
 
-      startTime: startTime,
+      allDay,
 
-      endTime: endTime,
+      startTime,
+
+      endTime,
 
       color: selectedColor
 
     });
 
   }
-
 
   saveEvents();
 
@@ -1362,9 +1728,16 @@ function editEvent(id) {
 
   document.getElementById("eventName").value = event.name;
 
-  document.getElementById("startTime").value = event.startTime;
+  document.getElementById("allDay").checked = event.allDay === true;
 
-  document.getElementById("endTime").value = event.endTime;
+  if (!event.allDay) {
+
+    setTime("start", event.startTime);
+    setTime("end", event.endTime);
+
+  }
+
+  toggleAllDay();
 
   selectColor(event.color);
 
@@ -1373,8 +1746,6 @@ function editEvent(id) {
   document.getElementById("submitBtn").textContent = "수정 완료";
 
   document.getElementById("cancelEditBtn").style.display = "block";
-
-  document.getElementById("timeError").textContent = "";
 
   document.getElementById("eventName").focus();
 
@@ -1400,7 +1771,7 @@ function deleteEvent(id) {
 }
 
 
-// 입력창 초기화
+// 입력 초기화
 
 function resetForm() {
 
@@ -1416,12 +1787,19 @@ function resetForm() {
 
   document.getElementById("timeError").textContent = "";
 
+  document.getElementById("allDay").checked = false;
+
+  setTime("start", "09:00");
+  setTime("end", "10:00");
+
+  toggleAllDay();
+
   selectColor("#A8B9F5");
 
 }
 
 
-// ESC 키로 창 닫기
+// ESC 키
 
 document.addEventListener("keydown", event => {
 
@@ -1431,6 +1809,8 @@ document.addEventListener("keydown", event => {
 
 
 // 최초 실행
+
+initializeTimeOptions();
 
 initializeDateNavigation();
 
