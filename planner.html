@@ -468,6 +468,48 @@ button { cursor: pointer; }
   border-color: var(--accent);
 }
 
+/* 날짜 및 반복 설정 */
+.date-range-row {
+  display: flex;
+  gap: 10px;
+}
+
+.date-range-row .form-group {
+  flex: 1;
+  min-width: 0;
+}
+
+.form-group input[type="date"],
+.form-group select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  outline: none;
+  font-size: 13px;
+  background: white;
+  color: var(--text);
+}
+
+.form-group input[type="date"]:focus,
+.form-group select:focus {
+  border-color: var(--accent);
+}
+
+.form-group input:disabled,
+.form-group select:disabled {
+  background: #f3f4f7;
+  color: #9299a6;
+  cursor: not-allowed;
+}
+
+.date-error {
+  color: #e27c85;
+  font-size: 11px;
+  margin-top: -8px;
+  margin-bottom: 13px;
+}
+
 /* 하루 종일 체크박스 */
 .all-day-control {
   display: flex;
@@ -657,6 +699,13 @@ button { cursor: pointer; }
   .weekly-event-name { font-size: 11px; }
   .modal { padding: 19px; border-radius: 14px; }
 
+  .date-range-row { gap: 7px; }
+
+  .date-range-row .form-group input {
+    padding: 10px 7px;
+    font-size: 11px;
+  }
+
   .event-item {
     gap: 6px;
     padding: 10px 7px;
@@ -770,6 +819,34 @@ button { cursor: pointer; }
 
       <form id="eventForm">
 
+        <!-- 날짜 범위 -->
+        <div class="date-range-row">
+          <div class="form-group">
+            <label for="rangeStartDate">시작 날짜</label>
+            <input type="date" id="rangeStartDate" required>
+          </div>
+
+          <div class="form-group">
+            <label for="rangeEndDate">종료 날짜</label>
+            <input type="date" id="rangeEndDate" required>
+          </div>
+        </div>
+
+        <!-- 반복 설정 -->
+        <div class="form-group">
+          <label for="repeatType">반복 설정</label>
+          <select id="repeatType">
+            <option value="none">반복 안 함 (시작일만)</option>
+            <option value="daily">매일</option>
+            <option value="weekly">매주</option>
+            <option value="monthly">매월</option>
+            <option value="yearly">매년</option>
+          </select>
+        </div>
+
+        <div class="date-error" id="dateError"></div>
+
+        <!-- 일정 이름 -->
         <div class="form-group">
           <label for="eventName">일정 이름</label>
           <input
@@ -814,6 +891,7 @@ button { cursor: pointer; }
         <div class="form-group">
           <label>일정 색상</label>
           <div class="color-options">
+
             <button type="button" class="color-option selected"
               data-color="#A8B9F5" style="background:#A8B9F5"></button>
 
@@ -834,6 +912,7 @@ button { cursor: pointer; }
 
             <button type="button" class="color-option"
               data-color="#B8B8B8" style="background:#B8B8B8"></button>
+
           </div>
         </div>
 
@@ -883,6 +962,112 @@ function dateKey(year, month, day) {
 
 function formatDate(date) {
   return dateKey(date.getFullYear(), date.getMonth(), date.getDate());
+}
+
+// 날짜 범위 및 반복 일정 생성
+function makeDateString(year, month, day) {
+  return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+}
+
+function getDatesInRange(startValue, endValue, repeatType) {
+  const [startYear, startMonth, startDay] = startValue.split("-").map(Number);
+  const [endYear, endMonth, endDay] = endValue.split("-").map(Number);
+
+  const start = new Date(Date.UTC(startYear, startMonth - 1, startDay));
+  const end = new Date(Date.UTC(endYear, endMonth - 1, endDay));
+
+  const result = [];
+
+  // 반복 없음: 시작 날짜에만 추가
+  if (repeatType === "none") {
+    return [startValue];
+  }
+
+  // 매일 반복
+  if (repeatType === "daily") {
+    const cursor = new Date(start);
+
+    while (cursor <= end) {
+      result.push(makeDateString(
+        cursor.getUTCFullYear(),
+        cursor.getUTCMonth() + 1,
+        cursor.getUTCDate()
+      ));
+
+      cursor.setUTCDate(cursor.getUTCDate() + 1);
+    }
+
+    return result;
+  }
+
+  // 매주 반복
+  if (repeatType === "weekly") {
+    const cursor = new Date(start);
+
+    while (cursor <= end) {
+      result.push(makeDateString(
+        cursor.getUTCFullYear(),
+        cursor.getUTCMonth() + 1,
+        cursor.getUTCDate()
+      ));
+
+      cursor.setUTCDate(cursor.getUTCDate() + 7);
+    }
+
+    return result;
+  }
+
+  // 매월 반복
+  if (repeatType === "monthly") {
+    let year = startYear;
+    let monthIndex = startMonth - 1;
+
+    while (true) {
+      const lastDay = new Date(
+        Date.UTC(year, monthIndex + 1, 0)
+      ).getUTCDate();
+
+      const day = Math.min(startDay, lastDay);
+
+      const candidate = new Date(
+        Date.UTC(year, monthIndex, day)
+      );
+
+      if (candidate > end) break;
+
+      result.push(makeDateString(year, monthIndex + 1, day));
+
+      monthIndex++;
+
+      if (monthIndex > 11) {
+        monthIndex = 0;
+        year++;
+      }
+    }
+
+    return result;
+  }
+
+  // 매년 반복
+  if (repeatType === "yearly") {
+    for (let year = startYear; year <= endYear; year++) {
+      const lastDay = new Date(
+        Date.UTC(year, startMonth, 0)
+      ).getUTCDate();
+
+      const day = Math.min(startDay, lastDay);
+
+      const candidate = new Date(
+        Date.UTC(year, startMonth - 1, day)
+      );
+
+      if (candidate >= start && candidate <= end) {
+        result.push(makeDateString(year, startMonth, day));
+      }
+    }
+  }
+
+  return result;
 }
 
 // 데이터 불러오기
@@ -961,11 +1146,13 @@ function initializeTimeOptions() {
 function getTime(prefix) {
   const hour = document.getElementById(prefix + "Hour").value;
   const minute = document.getElementById(prefix + "Minute").value;
+
   return `${hour}:${minute}`;
 }
 
 function setTime(prefix, value) {
   const [hour, minute] = value.split(":");
+
   document.getElementById(prefix + "Hour").value = hour;
   document.getElementById(prefix + "Minute").value = minute;
 }
@@ -1117,6 +1304,7 @@ function renderCalendar() {
     }
 
     box.addEventListener("click", () => openModal(key));
+
     container.appendChild(box);
   }
 
@@ -1175,6 +1363,7 @@ function renderWeeklySchedule() {
       const empty = document.createElement("div");
       empty.className = "weekly-empty";
       empty.textContent = "등록된 일정 없음";
+
       eventBox.appendChild(empty);
 
     } else {
@@ -1244,6 +1433,7 @@ function renderEvents() {
     const empty = document.createElement("div");
     empty.className = "empty-message";
     empty.textContent = "등록된 일정이 없습니다.";
+
     list.appendChild(empty);
     return;
   }
@@ -1279,6 +1469,7 @@ function renderEvents() {
 
     actions.append(edit, remove);
     item.append(time, name, actions);
+
     list.appendChild(item);
   });
 }
@@ -1311,18 +1502,32 @@ document.getElementById("eventForm").addEventListener("submit", function(e) {
   const startTime = allDay ? "" : getTime("start");
   const endTime = allDay ? "" : getTime("end");
 
-  const error = document.getElementById("timeError");
+  const startDate = document.getElementById("rangeStartDate").value;
+  const endDate = document.getElementById("rangeEndDate").value;
+  const repeatType = document.getElementById("repeatType").value;
 
-  if (!name || !selectedDate) return;
+  const timeError = document.getElementById("timeError");
+  const dateError = document.getElementById("dateError");
 
-  if (!allDay && startTime >= endTime) {
-    error.textContent = "종료 시간은 시작 시간보다 늦어야 합니다.";
+  timeError.textContent = "";
+  dateError.textContent = "";
+
+  if (!name || !startDate || !endDate) return;
+
+  if (startDate > endDate) {
+    dateError.textContent =
+      "종료 날짜는 시작 날짜보다 빠를 수 없습니다.";
     return;
   }
 
-  error.textContent = "";
+  if (!allDay && startTime >= endTime) {
+    timeError.textContent =
+      "종료 시간은 시작 시간보다 늦어야 합니다.";
+    return;
+  }
 
   if (editingId !== null) {
+    // 수정은 현재 선택한 날짜의 일정 한 건에만 적용
     const event = events.find(item => item.id === editingId);
 
     if (event) {
@@ -1334,14 +1539,25 @@ document.getElementById("eventForm").addEventListener("submit", function(e) {
     }
 
   } else {
-    events.push({
-      id: Date.now() + Math.random().toString(16).slice(2),
-      date: selectedDate,
-      name,
-      allDay,
-      startTime,
-      endTime,
-      color: selectedColor
+    // 반복 설정에 따라 일정이 들어갈 날짜 생성
+    const dates = getDatesInRange(
+      startDate,
+      endDate,
+      repeatType
+    );
+
+    dates.forEach(date => {
+      events.push({
+        id: Date.now().toString() +
+          Math.random().toString(16).slice(2),
+
+        date,
+        name,
+        allDay,
+        startTime,
+        endTime,
+        color: selectedColor
+      });
     });
   }
 
@@ -1354,9 +1570,20 @@ document.getElementById("eventForm").addEventListener("submit", function(e) {
 // 일정 수정
 function editEvent(id) {
   const event = events.find(item => item.id === id);
+
   if (!event) return;
 
   editingId = id;
+
+  // 수정할 때는 해당 일정 날짜만 표시
+  document.getElementById("rangeStartDate").value = event.date;
+  document.getElementById("rangeEndDate").value = event.date;
+
+  document.getElementById("rangeStartDate").disabled = true;
+  document.getElementById("rangeEndDate").disabled = true;
+  document.getElementById("repeatType").disabled = true;
+
+  document.getElementById("dateError").textContent = "";
 
   document.getElementById("eventName").value = event.name;
   document.getElementById("allDay").checked = event.allDay === true;
@@ -1398,7 +1625,21 @@ function resetForm() {
   document.getElementById("formTitle").textContent = "ADD NEW SCHEDULE";
   document.getElementById("submitBtn").textContent = "일정 추가하기";
   document.getElementById("cancelEditBtn").style.display = "none";
+
   document.getElementById("timeError").textContent = "";
+  document.getElementById("dateError").textContent = "";
+
+  // 선택한 날짜를 기본 날짜로 설정
+  const defaultDate = selectedDate || formatDate(new Date());
+
+  document.getElementById("rangeStartDate").value = defaultDate;
+  document.getElementById("rangeEndDate").value = defaultDate;
+
+  document.getElementById("rangeStartDate").disabled = false;
+  document.getElementById("rangeEndDate").disabled = false;
+  document.getElementById("repeatType").disabled = false;
+
+  document.getElementById("repeatType").value = "none";
 
   document.getElementById("allDay").checked = false;
 
