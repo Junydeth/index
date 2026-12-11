@@ -1,3 +1,937 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Planner</title>
+<link rel="icon" type="image/x-icon" href="./calendar_icon.ico">
+
+<style>
+:root {
+  --bg: #f7f8fa;
+  --surface: #ffffff;
+  --text: #252936;
+  --muted: #9299a6;
+  --border: #eceef2;
+  --accent: #647de8;
+  --shadow: 0 12px 40px rgba(30,40,70,.09);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Pretendard", "Noto Sans KR", sans-serif;
+}
+
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+
+.container {
+  max-width: 1150px;
+  margin: 0 auto;
+  padding: 40px 28px;
+}
+
+/* 헤더 */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.logo {
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.logo span { color: var(--accent); }
+
+.today-label {
+  font-size: 13px;
+  color: var(--muted);
+  border: none;
+  background: transparent;
+  padding: 9px 12px;
+  border-radius: 8px;
+}
+
+.today-label:hover {
+  background: #eaeefb;
+  color: var(--accent);
+}
+
+/* 날짜 이동 */
+.date-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 15px 18px;
+  margin-bottom: 15px;
+}
+
+.date-navigation-title {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.date-navigation-right {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.date-picker {
+  padding: 9px 11px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: white;
+  color: var(--text);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.move-date-btn {
+  padding: 9px 15px;
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* 달력 */
+.calendar {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  padding: 25px;
+}
+
+.calendar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 25px;
+}
+
+.month-title {
+  font-size: 23px;
+  font-weight: 750;
+}
+
+.nav-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.nav-buttons button {
+  width: 36px;
+  height: 36px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: var(--text);
+  font-size: 17px;
+}
+
+.nav-buttons button:hover { background: var(--bg); }
+
+.weekdays, .days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.weekdays {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 13px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.weekdays div:first-child { color: #e27c85; }
+.weekdays div:last-child { color: #668be0; }
+
+.days { grid-auto-rows: minmax(105px, auto); }
+
+.day {
+  min-width: 0;
+  padding: 12px 7px;
+  border-bottom: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  cursor: pointer;
+  transition: background .15s;
+}
+
+.day:nth-child(7n) { border-right: none; }
+.day:hover { background: #f8f9fd; }
+
+.day.empty {
+  cursor: default;
+  background: white;
+}
+
+.day-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 27px;
+  height: 27px;
+  font-size: 13px;
+  border-radius: 50%;
+  margin-bottom: 8px;
+}
+
+.day.today .day-number {
+  background: var(--accent);
+  color: white;
+  font-weight: 700;
+}
+
+.day.sunday .day-number { color: #e27c85; }
+.day.saturday .day-number { color: #668be0; }
+
+.event-preview {
+  font-size: 10px;
+  padding: 4px 5px;
+  margin-bottom: 4px;
+  border-radius: 4px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 600;
+}
+
+.more-events {
+  font-size: 10px;
+  color: var(--muted);
+  padding-left: 4px;
+}
+
+/* 7일 일정 */
+.weekly-section {
+  margin-top: 22px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 23px;
+}
+
+.weekly-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.weekly-title {
+  font-size: 19px;
+  font-weight: 750;
+}
+
+.weekly-subtitle {
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 5px;
+}
+
+.weekly-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.weekly-day {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  gap: 15px;
+  padding: 13px 10px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  border-radius: 8px;
+  transition: background .15s;
+}
+
+.weekly-day:hover { background: #f8f9fc; }
+
+.weekly-date {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.weekly-date strong { font-size: 13px; }
+
+.weekly-date span {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.weekly-events {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.weekly-event {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.weekly-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.weekly-event-time {
+  color: var(--muted);
+  font-size: 11px;
+  min-width: 100px;
+}
+
+.weekly-event-name {
+  font-size: 12px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.weekly-empty {
+  font-size: 12px;
+  color: #b1b5be;
+}
+
+.weekly-day.today-row .weekly-date strong { color: var(--accent); }
+.weekly-day:last-child { border-bottom: none; }
+
+/* 모달 */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(25,30,45,.42);
+  z-index: 10;
+  align-items: center;
+  justify-content: center;
+  padding: 15px;
+}
+
+.modal-overlay.active { display: flex; }
+
+.modal {
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: white;
+  border-radius: 18px;
+  padding: 25px;
+  box-shadow: var(--shadow);
+  animation: appear .2s ease;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+.modal-title {
+  font-size: 20px;
+  font-weight: 750;
+}
+
+.close-btn {
+  border: none;
+  background: none;
+  font-size: 24px;
+  color: var(--muted);
+}
+
+.section-title {
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 13px;
+}
+
+.event-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-bottom: 25px;
+}
+
+.event-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  background: #f8f9fb;
+  border-radius: 9px;
+  border-left: 4px solid;
+}
+
+.event-time {
+  font-size: 11px;
+  color: var(--muted);
+  min-width: 105px;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.event-name {
+  flex: 1;
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.event-actions {
+  display: flex;
+  gap: 5px;
+}
+
+.event-actions button {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  padding: 5px;
+}
+
+.event-actions button:hover { color: var(--accent); }
+
+.empty-message {
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  padding: 25px 0;
+}
+
+/* 일정 입력 */
+.form-area {
+  border-top: 1px solid var(--border);
+  padding-top: 20px;
+}
+
+.form-group { margin-bottom: 17px; }
+
+.form-group label {
+  display: block;
+  font-size: 12px;
+  font-weight: 650;
+  margin-bottom: 9px;
+}
+
+.form-group input[type="text"],
+.time-selects select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  outline: none;
+  font-size: 13px;
+  background: white;
+  color: var(--text);
+}
+
+.form-group input:focus,
+.time-selects select:focus {
+  border-color: var(--accent);
+}
+
+/* 날짜 및 반복 설정 */
+.date-range-row {
+  display: flex;
+  gap: 10px;
+}
+
+.date-range-row .form-group {
+  flex: 1;
+  min-width: 0;
+}
+
+.form-group input[type="date"],
+.form-group select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  outline: none;
+  font-size: 13px;
+  background: white;
+  color: var(--text);
+}
+
+.form-group input[type="date"]:focus,
+.form-group select:focus {
+  border-color: var(--accent);
+}
+
+.form-group input:disabled,
+.form-group select:disabled {
+  background: #f3f4f7;
+  color: #9299a6;
+  cursor: not-allowed;
+}
+
+.date-error {
+  color: #e27c85;
+  font-size: 11px;
+  margin-top: -8px;
+  margin-bottom: 13px;
+}
+
+/* 하루 종일 체크박스 */
+.all-day-control {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px;
+  background: #f7f8fc;
+  border-radius: 9px;
+  margin-bottom: 15px;
+  cursor: pointer;
+}
+
+.all-day-control input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+
+.all-day-control label {
+  display: block;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  flex: 1;
+}
+
+.time-selects {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.time-selects select {
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.time-selects .time-separator {
+  color: var(--muted);
+  font-weight: bold;
+}
+
+.time-label {
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.time-group {
+  flex: 1;
+  min-width: 0;
+}
+
+.time-disabled {
+  opacity: .4;
+  pointer-events: none;
+}
+
+.time-error {
+  color: #e27c85;
+  font-size: 11px;
+  margin-top: 7px;
+}
+
+.color-options {
+  display: flex;
+  gap: 11px;
+  flex-wrap: wrap;
+}
+
+.color-option {
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  outline: 1px solid transparent;
+  cursor: pointer;
+}
+
+.color-option.selected {
+  outline-color: #555;
+  border: 3px solid white;
+}
+
+.form-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.add-btn {
+  flex: 1;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  background: var(--accent);
+  color: white;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.cancel-edit-btn {
+  display: none;
+  padding: 12px 15px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: white;
+  font-size: 13px;
+}
+
+.footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 20px;
+}
+
+/* 모바일 */
+@media (max-width: 600px) {
+  .container { padding: 22px 10px; }
+  .header { padding: 0 5px; }
+  .logo { font-size: 21px; }
+
+  .date-navigation {
+    padding: 12px;
+    gap: 8px;
+  }
+
+  .date-navigation-title { font-size: 11px; }
+  .date-navigation-right { gap: 5px; }
+
+  .date-picker {
+    width: 135px;
+    padding: 8px 5px;
+    font-size: 11px;
+  }
+
+  .move-date-btn {
+    padding: 9px 10px;
+    font-size: 11px;
+  }
+
+  .calendar {
+    padding: 12px 7px;
+    border-radius: 12px;
+  }
+
+  .month-title { font-size: 19px; }
+  .calendar-top { padding: 0 5px; }
+  .days { grid-auto-rows: minmax(75px, auto); }
+  .day { padding: 7px 3px; }
+
+  .day-number {
+    width: 23px;
+    height: 23px;
+    font-size: 11px;
+    margin-bottom: 5px;
+  }
+
+  .event-preview {
+    font-size: 8px;
+    padding: 3px;
+    margin-bottom: 3px;
+  }
+
+  .weekdays { font-size: 10px; }
+  .weekly-section { padding: 15px 10px; }
+  .weekly-title { font-size: 17px; }
+
+  .weekly-day {
+    grid-template-columns: 65px 1fr;
+    gap: 7px;
+    padding: 12px 5px;
+  }
+
+  .weekly-event { gap: 6px; }
+
+  .weekly-event-time {
+    min-width: 82px;
+    font-size: 9px;
+  }
+
+  .weekly-event-name { font-size: 11px; }
+  .modal { padding: 19px; border-radius: 14px; }
+
+  .date-range-row { gap: 7px; }
+
+  .date-range-row .form-group input {
+    padding: 10px 7px;
+    font-size: 11px;
+  }
+
+  .event-item {
+    gap: 6px;
+    padding: 10px 7px;
+  }
+
+  .event-time {
+    min-width: 95px;
+    font-size: 10px;
+  }
+
+  .event-name { font-size: 12px; }
+
+  .event-actions button {
+    font-size: 11px;
+    padding: 3px;
+  }
+}
+
+@media (max-width: 360px) {
+  .date-navigation { flex-wrap: wrap; }
+  .date-navigation-title { width: 100%; }
+  .date-navigation-right { width: 100%; }
+  .date-picker { flex: 1; }
+  .days { grid-auto-rows: minmax(65px, auto); }
+  .event-preview { font-size: 7px; }
+
+  .weekly-event-time {
+    min-width: 72px;
+    font-size: 8px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <header class="header">
+    <div class="logo">MY <span>PLANNER.</span></div>
+    <button class="today-label" onclick="goToday()">
+      <span id="todayLabel"></span> ↗
+    </button>
+  </header>
+
+  <section class="date-navigation">
+    <div class="date-navigation-title">GO TO DATE</div>
+    <div class="date-navigation-right">
+      <input type="date" class="date-picker" id="datePicker">
+      <button class="move-date-btn" onclick="moveToSelectedDate()">
+        이동하기
+      </button>
+    </div>
+  </section>
+
+  <main class="calendar">
+    <div class="calendar-top">
+      <div class="month-title" id="monthTitle"></div>
+      <div class="nav-buttons">
+        <button onclick="changeMonth(-1)">‹</button>
+        <button onclick="goToday()">●</button>
+        <button onclick="changeMonth(1)">›</button>
+      </div>
+    </div>
+
+    <div class="weekdays">
+      <div>SUN</div>
+      <div>MON</div>
+      <div>TUE</div>
+      <div>WED</div>
+      <div>THU</div>
+      <div>FRI</div>
+      <div>SAT</div>
+    </div>
+
+    <div class="days" id="calendarDays"></div>
+  </main>
+
+  <section class="weekly-section">
+    <div class="weekly-header">
+      <div>
+        <div class="weekly-title">UPCOMING SCHEDULE</div>
+        <div class="weekly-subtitle" id="weeklySubtitle">
+          오늘부터 7일간의 일정
+        </div>
+      </div>
+    </div>
+    <div class="weekly-list" id="weeklyList"></div>
+  </section>
+
+  <div class="footer">
+    Your schedule is saved automatically on this device.
+  </div>
+
+</div>
+
+<!-- 일정 관리 모달 -->
+<div class="modal-overlay" id="modalOverlay" onclick="outsideClose(event)">
+  <div class="modal" role="dialog" aria-modal="true">
+
+    <div class="modal-header">
+      <div class="modal-title" id="selectedDate"></div>
+      <button class="close-btn" onclick="closeModal()">×</button>
+    </div>
+
+    <div class="section-title">DAILY SCHEDULE</div>
+    <div class="event-list" id="eventList"></div>
+
+    <div class="form-area">
+      <div class="section-title" id="formTitle">ADD NEW SCHEDULE</div>
+
+      <form id="eventForm">
+
+        <!-- 날짜 범위 -->
+        <div class="date-range-row">
+          <div class="form-group">
+            <label for="rangeStartDate">시작 날짜</label>
+            <input type="date" id="rangeStartDate" required>
+          </div>
+
+          <div class="form-group">
+            <label for="rangeEndDate">종료 날짜</label>
+            <input type="date" id="rangeEndDate" required>
+          </div>
+        </div>
+
+        <!-- 반복 설정 -->
+        <div class="form-group">
+          <label for="repeatType">반복 설정</label>
+          <select id="repeatType">
+            <option value="none">반복 안 함 (시작일만)</option>
+            <option value="daily">매일</option>
+            <option value="weekly">매주</option>
+            <option value="monthly">매월</option>
+            <option value="yearly">매년</option>
+          </select>
+        </div>
+
+        <div class="date-error" id="dateError"></div>
+
+        <!-- 일정 이름 -->
+        <div class="form-group">
+          <label for="eventName">일정 이름</label>
+          <input
+            type="text"
+            id="eventName"
+            placeholder="일정을 입력하세요"
+            maxlength="60"
+            required
+          >
+        </div>
+
+        <!-- 하루 종일 -->
+        <div class="all-day-control">
+          <input type="checkbox" id="allDay">
+          <label for="allDay">하루 종일</label>
+        </div>
+
+        <!-- 시간 선택 -->
+        <div class="form-group" id="timeArea">
+          <label>일정 시간</label>
+
+          <div class="time-selects">
+            <div class="time-group">
+              <div class="time-label">시작</div>
+              <select id="startHour" aria-label="시작 시"></select>
+              <select id="startMinute" aria-label="시작 분"></select>
+            </div>
+
+            <span class="time-separator">~</span>
+
+            <div class="time-group">
+              <div class="time-label">종료</div>
+              <select id="endHour" aria-label="종료 시"></select>
+              <select id="endMinute" aria-label="종료 분"></select>
+            </div>
+          </div>
+
+          <div class="time-error" id="timeError"></div>
+        </div>
+
+        <!-- 색상 선택 -->
+        <div class="form-group">
+          <label>일정 색상</label>
+          <div class="color-options">
+
+            <button type="button" class="color-option selected"
+              data-color="#A8B9F5" style="background:#A8B9F5"></button>
+
+            <button type="button" class="color-option"
+              data-color="#F4A7AE" style="background:#F4A7AE"></button>
+
+            <button type="button" class="color-option"
+              data-color="#A7D8C0" style="background:#A7D8C0"></button>
+
+            <button type="button" class="color-option"
+              data-color="#F3D28C" style="background:#F3D28C"></button>
+
+            <button type="button" class="color-option"
+              data-color="#C7A8E8" style="background:#C7A8E8"></button>
+
+            <button type="button" class="color-option"
+              data-color="#A9D5E8" style="background:#A9D5E8"></button>
+
+            <button type="button" class="color-option"
+              data-color="#B8B8B8" style="background:#B8B8B8"></button>
+
+          </div>
+        </div>
+
+        <div class="form-buttons">
+          <button type="submit" class="add-btn" id="submitBtn">
+            일정 추가하기
+          </button>
+
+          <button type="button" class="cancel-edit-btn"
+            id="cancelEditBtn" onclick="resetForm()">
+            취소
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</div>
+
 <script>
 // 기본 설정
 const today = new Date();
@@ -844,3 +1778,6 @@ loadPublicHolidays(currentYear + 1);
 renderCalendar();
 
 </script>
+
+</body>
+</html>
